@@ -1,19 +1,42 @@
-// const express = require("express"); //Common js
-import express from "express"; //Es module
+import express from "express";
+import { logger } from "./middleware.js";
 
-const app = express(); //express application created
+const app = express();
 
-app.get("/", (req, res)=>{
-    res.send("Home page");
+app.use(express.json()); // built-in middleware
+app.use(logger);         // custom middleware
+
+app.get("/student", (req, res, next) => {
+    const error = new Error("Student not found");
+    error.status = 404;
+    next(error);         // fixed
 });
-app.get("/about", (req, res)=>{
-    res.send("About page");
+
+app.post("/course", (req, res) => {
+    console.log(req.body);
+    res.json({ message: "Course added", data: req.body });
 });
 
-app.post("/student", (req, res)=>{
-    res.send("Student page");
-})
+app.post("/teachers", (req, res) => {
+    console.log(req.body);
+    res.send("Teacher data added");
+});
 
-app.listen(3001, ()=>{
+app.post("/student", (req, res) => {
+    console.log(req.body);
+    res.send("Student data");
+});
+
+function errorHandler(err, req, res, next) {
+    console.log(err.message);
+    res.status(err.status || 500).json({
+        message: err.message,
+        success: false
+    });
+}
+
+app.use(errorHandler);   
+
+app.listen(3001, () => {
     console.log("server is running at: http://localhost:3001");
-})
+});
