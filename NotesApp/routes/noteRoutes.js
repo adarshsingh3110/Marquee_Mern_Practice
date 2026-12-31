@@ -58,14 +58,20 @@ router.post('/', validateNote, (req, res) => {
 })
 
 // PUT
-router.put('/:id', findNote, validateNote, (req, res) => {
-    const { title, content, category = req.note.category } = req.body
-    Object.assign(req.note, { title, content, category })
+router.put('/:id', validateNote, (req, res, next) => {
+    const note = notes.find(note => note.id === Number(req.params.id))
 
-    res.json({
-         success: true,
-         data: req.note
-         })
+    if (!note) {
+        const error = new Error("Note not found")
+        error.status = 404
+        return next(error)
+    }
+
+    note.title = req.body.title
+    note.content = req.body.content
+    note.category = req.body.category || note.category
+
+    res.json({ success: true, data: note })
 })
 
 // DELETE
